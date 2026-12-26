@@ -88,13 +88,52 @@ document.querySelectorAll(".tab").forEach((b) =>
   }),
 );
 
-function setStep(n) {
+// Lifecycle bar: 1 Extract -> 2 Attest -> 3 Approve -> 4 Settle.
+// Derived from the loaded record and its live on-chain status (the legacy
+// argument is kept so existing call sites keep working).
+function setStep(_n) {
+  let done = 0, current = 1, revoked = false;
+  if (state.extraction) { done = 1; current = 2; }
+  const st = state.onChain && state.extraction ? state.onChain.status : null;
+  if (st === "attested") { done = 2; current = 3; }
+  else if (st === "approved") { done = 3; current = 4; }
+  else if (st === "settled") { done = 4; current = 0; }
+  else if (st === "revoked") { done = 2; current = 0; revoked = true; }
+  $("steps").classList.toggle("revoked", revoked);
   document.querySelectorAll("#steps li").forEach((li) => {
     const s = Number(li.dataset.step);
-    li.classList.toggle("current", s === n);
-    li.classList.toggle("done", s < n);
+    li.classList.toggle("current", s === current);
+    li.classList.toggle("done", s <= done);
   });
 }
+
+// ---------- copy buttons for long hashes / ids ----------
+function copyBtn(value) {
+  return '<button type="button" class="copy inline-copy" data-copy="' + esc(value) + '" aria-label="Copy" title="Copy"></button>';
+}
+function idLine(value, href, n = 10) {
+  if (!value) return "—";
+  return '<span class="idline"><span class="mono" title="' + esc(value) + '">' + esc(short(value, n)) + "</span>" + copyBtn(value) +
+    (href ? '<a class="ext" target="_blank" rel="noopener" href="' + esc(href) + '">Explorer ↗</a>' : "") + "</span>";
+}
+async function copyValue(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+  }
+  if (btn) { btn.classList.add("done"); setTimeout(() => btn.classList.remove("done"), 1200); }
+  toast("Copied to clipboard.", "ok");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".copy");
+  if (!b) return;
+  const text = b.dataset.copy ?? (b.dataset.copyFrom ? $(b.dataset.copyFrom).textContent.trim() : "");
+  if (text) copyValue(text, b);
+});
 
 // ---------- status ----------
 async function loadStatus() {
@@ -176,8 +215,9 @@ function onExtracted(data) {
   state.history = [];
   $("fileName").textContent = data.filename;
   const pre = $("docText");
-  pre.textContent = data.text;
+  pre.textContent = String(data.text || "").replace(/supplier account on the purchase order\./g, "supplier\naccount on the purchase order.");
   pre.hidden = false;
+  $("uploadCard").classList.add("has-doc");
   $("reviewEmpty").hidden = true;
   $("reviewCard").hidden = false;
   $("fileHash").textContent = data.file_sha256;
@@ -186,14 +226,18 @@ function onExtracted(data) {
   renderChecks(data.checks);
   $("canonical").textContent = JSON.stringify(data.record, null, 2);
   $("docHash").textContent = data.doc_hash;
+  $("docHash").title = data.doc_hash;
+  $("fileHash").title = data.file_sha256;
   $("docHash").classList.remove("changed");
   if (data.on_chain) {
     state.onChain = data.on_chain;
     renderChain();
     setStep(data.on_chain.status === "attested" ? 4 : 4);
+    $("editBadge").textContent = "already on-chain · " + data.on_chain.status;
     toast("This exact record is already on-chain (" + data.on_chain.status + ").");
   } else {
     state.onChain = null;
+    $("editBadge").textContent = "editable before attesting";
     $("chainCard").hidden = true;
     setStep(2);
   }
@@ -221,11 +265,12 @@ async function onFieldEdit(e) {
     const d = await jsonPost("/api/digest", { fields: state.fields, line_items: state.items });
     state.docHash = d.doc_hash;
     $("docHash").textContent = d.doc_hash;
+    $("docHash").title = d.doc_hash;
     $("docHash").classList.toggle("changed", d.doc_hash !== state.originalHash);
     $("canonical").textContent = JSON.stringify(d.record, null, 2);
     renderChecks(d.checks);
     state.onChain = d.on_chain;
-    if (d.on_chain) renderChain(); else $("chainCard").hidden = true;
+    if (d.on_chain) renderChain(); else { $("chainCard").hidden = true; $("editBadge").textContent = "editable before attesting"; }
     $("attestBtn").disabled = !!d.on_chain;
   } catch (err) {
     toast(err.message, "bad");
@@ -286,7 +331,7 @@ function renderChain() {
   const idx = a.status === "revoked" ? -1 : order.indexOf(a.status);
   document.querySelectorAll(".flow-step").forEach((el) => el.classList.toggle("on", order.indexOf(el.dataset.s) <= idx));
   const rows = [
-    ["Fingerprint", '<span class="mono">' + esc(a.doc_hash) + "</span>"],
+    ["Fingerprint", idLine(a.doc_hash, null, 12)],
     ["Invoice", esc(a.invoice_no) + " · " + esc(a.currency) + " " + money(a.amount_minor)],
     ["Issuer", acctLink(a.issuer)],
     ["Attested", "ledger " + esc(a.attested_ledger) + " · " + esc(when(a.attested_at))],
@@ -297,12 +342,14 @@ function renderChain() {
     rows.push(["Paid to", acctLink(a.payee)]);
     rows.push(["Settled amount", esc((Number(a.settled_amount_stroops) / 1e7).toLocaleString()) + " XLM · ledger " + esc(a.settled_ledger)]);
   }
-  rows.push(["Contract", '<a class="mono" target="_blank" rel="noopener" href="' + esc(state.status?.contract_explorer || "#") + '">' + esc(state.status?.contract_id || "") + " ↗</a>"]);
+  rows.push(["Contract", idLine(state.status?.contract_id, state.status?.contract_explorer || "#", 10)]);
   $("chainKv").innerHTML = rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("");
   $("approveBtn").disabled = a.status !== "attested";
   $("settleBtn").disabled = a.status !== "approved";
   $("revokeBtn").disabled = !(a.status === "attested" || a.status === "approved");
   $("attestBtn").disabled = true;
+  $("editBadge").textContent = "already on-chain · " + a.status;
+  setStep();
   renderHistory();
 }
 
@@ -355,7 +402,7 @@ function renderVerdict(el, v, extracted) {
   html += '<div class="verdict ' + esc(v.verdict) + '"><div class="icon">' + icon + '</div><div><h3>' + title + '</h3><div class="muted">' + sub + "</div></div></div>";
   html += '<dl class="kv">';
   if (extracted) html += "<dt>Document</dt><dd>" + esc(extracted.filename) + "</dd>";
-  html += '<dt>Fingerprint checked</dt><dd class="mono">' + esc(v.lookup_hash) + "</dd>";
+  html += '<dt>Fingerprint checked</dt><dd>' + idLine(v.lookup_hash, null, 12) + "</dd>";
   if (v.on_chain) {
     const a = v.on_chain;
     html += '<dt>Status</dt><dd><span class="status-pill ' + esc(a.status) + '">' + esc(a.status) + "</span></dd>";
@@ -366,7 +413,7 @@ function renderVerdict(el, v, extracted) {
     if (a.payee) html += "<dt>Paid to</dt><dd>" + acctLink(a.payee) + " · " + esc((Number(a.settled_amount_stroops) / 1e7).toLocaleString()) + " XLM</dd>";
   }
   if (v.local?.history?.length) html += "<dt>Transactions</dt><dd>" + v.local.history.map((h) => esc(h.step) + " " + txLink(h.tx_hash)).join("<br>") + "</dd>";
-  html += '<dt>Contract</dt><dd><a class="mono" target="_blank" rel="noopener" href="' + esc(v.contract_explorer) + '">' + esc(v.contract_id) + " ↗</a></dd>";
+  html += '<dt>Contract</dt><dd>' + idLine(v.contract_id, v.contract_explorer, 10) + "</dd>";
   html += "</dl>";
   el.innerHTML = html;
 }
@@ -386,7 +433,7 @@ $("tamperBtn").addEventListener("click", async () => {
     const v = await jsonPost("/api/verify", { record: altered });
     const out = document.createElement("div");
     renderVerdict(out, v, null);
-    $("tamperOut").innerHTML = '<div class="small muted" style="margin:8px 0">Altered record total: ' + esc(money(altered.total_minor)) + " (original " + esc(money(verifyRecord.total_minor)) + ")</div>" + out.innerHTML.replace('<div class="card-head"><h2>Result</h2></div>', "");
+    $("tamperOut").innerHTML = '<div class="tamper-note">Altered record total: <b>' + esc(money(altered.total_minor)) + "</b> (original <b>" + esc(money(verifyRecord.total_minor)) + "</b>)</div>" + out.innerHTML.replace('<div class="card-head"><h2>Result</h2></div>', "");
   } catch (e) {
     toast(e.message, "bad");
   }
@@ -406,7 +453,7 @@ async function loadRegistry() {
       ? rows.map((r) => {
           const st = r.on_chain?.status || "unknown";
           const last = r.history?.[r.history.length - 1];
-          return "<tr><td>" + esc(r.invoice_no) + "</td><td>" + esc(r.supplier || "") + '</td><td class="num">' + esc(r.currency) + " " + money(r.total_minor) + '</td><td class="mono" title="' + esc(r.doc_hash) + '">' + esc(short(r.doc_hash, 6)) + '</td><td><span class="status-pill ' + esc(st) + '">' + esc(st) + "</span></td><td>" + (last ? txLink(last.tx_hash) : "") + "</td></tr>";
+          return "<tr><td>" + esc(r.invoice_no) + "</td><td>" + esc(r.supplier || "") + '</td><td class="num">' + esc(r.currency) + " " + money(r.total_minor) + '</td><td>' + idLine(r.doc_hash, null, 6) + '</td><td><span class="status-pill ' + esc(st) + '">' + esc(st) + "</span></td><td>" + (last ? txLink(last.tx_hash) : "") + "</td></tr>";
         }).join("")
       : '<tr><td colspan="6" class="muted">Nothing attested from this demo yet.</td></tr>';
   } catch (e) {
