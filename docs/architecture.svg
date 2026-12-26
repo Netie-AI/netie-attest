@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="620" fill="#070b14"/>
+  <text x="40" y="52" fill="#e6ecf7" font-size="26" font-weight="700">Netie Attest — architecture</text>
+  <text x="40" y="80" fill="#8b98b5" font-size="15">Documents stay off-chain. Only a SHA-256 fingerprint and a short summary go to Stellar.</text>
+
+  <!-- off-chain -->
+  <rect x="30" y="110" width="700" height="470" rx="16" fill="#0e1526" stroke="#1f2a44"/>
+  <text x="50" y="140" fill="#60a5fa" font-size="14" font-weight="600">OFF-CHAIN (local demo server, Node.js)</text>
+
+  <rect x="55" y="165" width="190" height="90" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="150" y="200" fill="#e6ecf7" font-size="15" text-anchor="middle" font-weight="600">Invoice</text>
+  <text x="150" y="222" fill="#8b98b5" font-size="13" text-anchor="middle">PDF or text</text>
+  <text x="150" y="240" fill="#8b98b5" font-size="13" text-anchor="middle">English / Malay</text>
+
+  <rect x="285" y="165" width="200" height="90" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="385" y="196" fill="#e6ecf7" font-size="15" text-anchor="middle" font-weight="600">Extract + check</text>
+  <text x="385" y="218" fill="#8b98b5" font-size="13" text-anchor="middle">fields, line items,</text>
+  <text x="385" y="236" fill="#8b98b5" font-size="13" text-anchor="middle">arithmetic checks</text>
+
+  <rect x="525" y="165" width="185" height="90" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="617" y="196" fill="#e6ecf7" font-size="15" text-anchor="middle" font-weight="600">Canonical record</text>
+  <text x="617" y="218" fill="#8b98b5" font-size="13" text-anchor="middle">normalised JSON,</text>
+  <text x="617" y="236" fill="#8b98b5" font-size="13" text-anchor="middle">sorted keys</text>
+
+  <rect x="525" y="300" width="185" height="80" rx="12" fill="#0f2a22" stroke="#34d399"/>
+  <text x="617" y="333" fill="#34d399" font-size="15" text-anchor="middle" font-weight="600">SHA-256</text>
+  <text x="617" y="355" fill="#8b98b5" font-size="13" text-anchor="middle">record fingerprint</text>
+
+  <rect x="55" y="300" width="430" height="80" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="270" y="333" fill="#e6ecf7" font-size="15" text-anchor="middle" font-weight="600">Web app (Workspace · Verify · Registry)</text>
+  <text x="270" y="355" fill="#8b98b5" font-size="13" text-anchor="middle">review and correct fields before attesting</text>
+
+  <rect x="55" y="430" width="655" height="120" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="75" y="460" fill="#e6ecf7" font-size="15" font-weight="600">Demo signer (server-side, testnet throwaway keys)</text>
+  <text x="75" y="486" fill="#8b98b5" font-size="13">issuer signs attest / revoke · buyer signs approve and pays · supplier receives</text>
+  <text x="75" y="508" fill="#8b98b5" font-size="13">Stellar SDK builds, simulates and submits Soroban transactions via RPC</text>
+  <text x="75" y="530" fill="#8b98b5" font-size="13">Local index (.data/ledger.json) keeps tx hashes for the UI only; the contract is the source of truth</text>
+
+  <!-- arrows off chain -->
+  <g stroke="#60a5fa" stroke-width="2" fill="#60a5fa">
+    <line x1="245" y1="210" x2="280" y2="210"/><polygon points="280,205 290,210 280,215"/>
+    <line x1="485" y1="210" x2="520" y2="210"/><polygon points="520,205 530,210 520,215"/>
+    <line x1="617" y1="255" x2="617" y2="295"/><polygon points="612,295 617,305 622,295"/>
+    <line x1="525" y1="340" x2="490" y2="340"/><polygon points="490,335 480,340 490,345"/>
+  </g>
+
+  <!-- on-chain -->
+  <rect x="770" y="110" width="400" height="470" rx="16" fill="#0e1526" stroke="#1f2a44"/>
+  <text x="790" y="140" fill="#34d399" font-size="14" font-weight="600">ON-CHAIN (Stellar testnet)</text>
+
+  <rect x="795" y="165" width="350" height="230" rx="12" fill="#121b31" stroke="#34d399"/>
+  <text x="970" y="195" fill="#e6ecf7" font-size="16" text-anchor="middle" font-weight="700">Soroban registry: Netie Attest</text>
+  <text x="970" y="216" fill="#8b98b5" font-size="12" text-anchor="middle" font-family="monospace">CBW5JWDF…ZKBRC6LF</text>
+  <g font-size="13" fill="#b9c6e4" font-family="monospace">
+    <text x="815" y="250">attest(issuer, hash, no, ccy, amt)</text>
+    <text x="815" y="274">approve(buyer, hash)</text>
+    <text x="815" y="298">settle(payer, payee, hash, token, amt)</text>
+    <text x="815" y="322">revoke(issuer, hash)</text>
+    <text x="815" y="346">get(hash) · verify(hash) · count()</text>
+  </g>
+  <text x="815" y="378" fill="#8b98b5" font-size="12">status: attested → approved → settled (or revoked)</text>
+
+  <rect x="795" y="425" width="350" height="125" rx="12" fill="#121b31" stroke="#2b3a5e"/>
+  <text x="970" y="455" fill="#e6ecf7" font-size="15" text-anchor="middle" font-weight="600">Native XLM token (SAC)</text>
+  <text x="970" y="480" fill="#8b98b5" font-size="13" text-anchor="middle">settle() moves XLM buyer → supplier</text>
+  <text x="970" y="500" fill="#8b98b5" font-size="13" text-anchor="middle">and marks the record settled</text>
+  <text x="970" y="520" fill="#8b98b5" font-size="13" text-anchor="middle">in the same transaction</text>
+
+  <g stroke="#34d399" stroke-width="2" fill="#34d399">
+    <line x1="710" y1="340" x2="790" y2="300"/><polygon points="786,293 795,298 787,305"/>
+    <line x1="970" y1="395" x2="970" y2="420"/><polygon points="965,420 970,430 975,420"/>
+  </g>
+  <text x="724" y="300" fill="#34d399" font-size="12">fingerprint</text>
+</svg>

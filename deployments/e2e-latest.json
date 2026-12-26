@@ -1,0 +1,148 @@
+{
+  "ran_at": "2026-12-26T12:25:39.990Z",
+  "network": "testnet",
+  "contract_id": "CBW5JWDF5NHKABLY7YY4F6HMV4KU6COEYJDJ7IBSW3R7Z7ZSZKBRC6LF",
+  "invoice_no": "E2E-20261226122502",
+  "doc_hash": "d1d3acc2202698c4294ff38a9984a553c4527a3b2b1084bb8edacdb4c1ec0bc4",
+  "transactions": {
+    "attest": "dff8155da08a197b45e7a9bf5f92fe3b061b08e3c28192d99f6752da03bfb448",
+    "approve": "699e986aa55bbde146000fcd0a5c0103a5b85ddcd5fb500e7ce211be0b694657",
+    "settle": "2c3fb1f0fb8d243e62a13ac8659566388a78445d0e9ec7e0f96889058989565e",
+    "revoke": "40a85e3f4983de18a24d031d0e38d0febf494fa89a36f11211fe9b5934295c33"
+  },
+  "revoke_demo_doc_hash": "fd3e7e51deaee625be9c4bb14e6dc59f13acd0b47971a9c961cdd619e09f632e",
+  "passed": 26,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "server and Stellar testnet RPC reachable",
+      "ok": true,
+      "detail": "ledger 6452847"
+    },
+    {
+      "name": "extract fields from invoice text",
+      "ok": true,
+      "detail": "invoice E2E-20261226122502"
+    },
+    {
+      "name": "arithmetic checks pass",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "digest is 64 hex chars",
+      "ok": true,
+      "detail": "d1d3acc2202698c4294ff38a9984a553c4527a3b2b1084bb8edacdb4c1ec0bc4"
+    },
+    {
+      "name": "fresh digest is not on-chain yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PDF and text versions of the same invoice give the same digest",
+      "ok": true,
+      "detail": "175b50dfaddac27a3084be8ed2bec92a976fb3b97b43763a61be02e513bf894f"
+    },
+    {
+      "name": "attest rejects a digest that does not match the record",
+      "ok": true,
+      "detail": "doc_hash does not match the record"
+    },
+    {
+      "name": "attest transaction confirmed",
+      "ok": true,
+      "detail": "dff8155da08a197b45e7a9bf5f92fe3b061b08e3c28192d99f6752da03bfb448"
+    },
+    {
+      "name": "on-chain status is attested",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicate attestation rejected",
+      "ok": true,
+      "detail": "This document digest is already attested on-chain."
+    },
+    {
+      "name": "settle before approval rejected",
+      "ok": true,
+      "detail": "That action is not allowed in the record's current status."
+    },
+    {
+      "name": "approve transaction confirmed",
+      "ok": true,
+      "detail": "699e986aa55bbde146000fcd0a5c0103a5b85ddcd5fb500e7ce211be0b694657"
+    },
+    {
+      "name": "on-chain status is approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settle transaction confirmed",
+      "ok": true,
+      "detail": "2c3fb1f0fb8d243e62a13ac8659566388a78445d0e9ec7e0f96889058989565e"
+    },
+    {
+      "name": "on-chain status is settled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settled amount recorded as 5 XLM",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "supplier balance increased by 5 XLM",
+      "ok": true,
+      "detail": "10050 -> 10055"
+    },
+    {
+      "name": "second settlement rejected",
+      "ok": true,
+      "detail": "That action is not allowed in the record's current status."
+    },
+    {
+      "name": "original record verifies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "record with altered total is NOT found on-chain",
+      "ok": true,
+      "detail": "53801c16b25213dd5f2a845502c0dea081df66de8fab64b19c0c35d3ce3e12bd"
+    },
+    {
+      "name": "revoke transaction confirmed",
+      "ok": true,
+      "detail": "40a85e3f4983de18a24d031d0e38d0febf494fa89a36f11211fe9b5934295c33"
+    },
+    {
+      "name": "revoked record reports revoked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Horizon shows attest tx successful",
+      "ok": true,
+      "detail": "ledger 6452849"
+    },
+    {
+      "name": "Horizon shows approve tx successful",
+      "ok": true,
+      "detail": "ledger 6452850"
+    },
+    {
+      "name": "Horizon shows settle tx successful",
+      "ok": true,
+      "detail": "ledger 6452852"
+    },
+    {
+      "name": "Horizon shows revoke tx successful",
+      "ok": true,
+      "detail": "ledger 6452855"
+    }
+  ]
+}

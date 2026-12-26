@@ -1,0 +1,25 @@
+PENANG PRECISION SUPPLIES SDN. BHD.
+No. 18, Jalan Perusahaan 3, 13600 Perai, Penang
+SST No: W10-1808-32000123
+
+TAX INVOICE
+
+Invoice No: INV-2026-0042
+Invoice Date: 18/12/2026
+Due Date: 17/01/2027
+Currency: MYR
+
+Bill To:
+NETIE TRADING SDN. BHD.
+88, Jalan Sultan Ahmad Shah, 10050 George Town, Penang
+
+Description                     Qty     Unit Price      Amount
+A4 copier paper (box of 5)       12          98.00     1,176.00
+Laser toner cartridge HP 26A      4         385.00     1,540.00
+Document scanning service       20          15.00       300.00
+
+                                   Subtotal           3,016.00
+                                   SST 8%               241.28
+                                   Total (MYR)        3,257.28
+
+Payment terms: 30 days. Bank transfer to the supplier account on the purchase order.

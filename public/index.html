@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Netie Attest — verifiable invoices on Stellar</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b1220'/><path d='M9 17l5 5 9-11' stroke='%2334d399' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="8" fill="#0f1b33"/><path d="M9 17l5 5 9-11" stroke="#34d399" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Netie Attest</div>
+        <div class="brand-sub">Verifiable invoice records on Stellar</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="workspace" role="tab">Workspace</button>
+      <button class="tab" data-view="verify" role="tab">Verify</button>
+      <button class="tab" data-view="registry" role="tab">Registry</button>
+    </nav>
+    <div class="net" id="netStatus" title="Stellar testnet status">
+      <span class="dot" id="netDot"></span>
+      <span>Stellar testnet</span>
+      <a id="contractLink" href="#" target="_blank" rel="noopener" class="mono chip">contract</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- WORKSPACE -->
+    <section id="view-workspace" class="view active">
+      <ol class="steps" id="steps">
+        <li data-step="1" class="current"><span>1</span>Upload</li>
+        <li data-step="2"><span>2</span>Review extraction</li>
+        <li data-step="3"><span>3</span>Attest on Stellar</li>
+        <li data-step="4"><span>4</span>Approve &amp; settle</li>
+      </ol>
+
+      <div class="grid">
+        <div class="col left">
+          <div class="card" id="uploadCard">
+            <div class="card-head">
+              <h2>Invoice document</h2>
+              <span class="muted" id="fileName"></span>
+            </div>
+            <div class="drop" id="drop">
+              <input type="file" id="fileInput" accept=".pdf,.txt,application/pdf,text/plain" hidden />
+              <div class="drop-icon">⬆</div>
+              <div><strong>Drop a PDF or text invoice</strong> or <button class="link" id="browseBtn" type="button">browse</button></div>
+              <div class="muted small">The file never goes on-chain. Only a SHA-256 fingerprint of the extracted record does.</div>
+            </div>
+            <div class="samples" id="samples"></div>
+            <pre class="doc" id="docText" hidden></pre>
+          </div>
+        </div>
+
+        <div class="col right">
+          <div class="card empty" id="reviewEmpty">
+            <h2>Extracted record</h2>
+            <p class="muted">Pick a sample or upload an invoice. Fields are extracted, checked, and turned into one canonical record with a SHA-256 fingerprint.</p>
+          </div>
+
+          <div class="card" id="reviewCard" hidden>
+            <div class="card-head">
+              <h2>Extracted record</h2>
+              <span class="badge" id="editBadge">editable before attesting</span>
+            </div>
+            <div class="fields" id="fields"></div>
+
+            <h3>Line items</h3>
+            <table class="items" id="items"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead><tbody></tbody></table>
+
+            <h3>Arithmetic checks</h3>
+            <ul class="checks" id="checks"></ul>
+
+            <h3>Canonical record &amp; fingerprint</h3>
+            <pre class="json mono" id="canonical"></pre>
+            <div class="hashrow">
+              <div><div class="label">Record SHA-256</div><div class="mono hash" id="docHash"></div></div>
+              <div><div class="label">File SHA-256</div><div class="mono hash dim" id="fileHash"></div></div>
+            </div>
+
+            <div class="actions" id="attestActions">
+              <button class="btn primary" id="attestBtn">Attest on Stellar testnet</button>
+              <span class="muted small">Signed by the issuer demo account. Writes the fingerprint, invoice no., currency and total.</span>
+            </div>
+          </div>
+
+          <div class="card chain" id="chainCard" hidden>
+            <div class="card-head">
+              <h2>On-chain record</h2>
+              <span class="status-pill" id="statusPill"></span>
+            </div>
+            <div class="flow" id="flow">
+              <div class="flow-step" data-s="attested"><span>1</span>Attested<div class="who">issuer</div></div>
+              <div class="flow-line"></div>
+              <div class="flow-step" data-s="approved"><span>2</span>Approved<div class="who">buyer</div></div>
+              <div class="flow-line"></div>
+              <div class="flow-step" data-s="settled"><span>3</span>Settled<div class="who">buyer → supplier</div></div>
+            </div>
+            <dl class="kv" id="chainKv"></dl>
+            <div class="actions" id="chainActions">
+              <button class="btn" id="approveBtn">Approve as buyer</button>
+              <label class="inline">Pay <input type="number" id="settleAmount" value="25" min="0.1" step="0.1" /> XLM</label>
+              <button class="btn primary" id="settleBtn">Settle to supplier</button>
+              <button class="btn ghost danger" id="revokeBtn">Revoke</button>
+            </div>
+            <h3>Transaction history</h3>
+            <ul class="txs" id="txList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERIFY -->
+    <section id="view-verify" class="view">
+      <div class="grid">
+        <div class="col left">
+          <div class="card">
+            <div class="card-head"><h2>Verify a document</h2></div>
+            <p class="muted">Upload the invoice you received, or paste a fingerprint. The record is rebuilt and hashed again, then looked up in the Soroban registry. Any change to the document changes the fingerprint.</p>
+            <div class="drop small-drop" id="vDrop">
+              <input type="file" id="vFileInput" accept=".pdf,.txt,application/pdf,text/plain" hidden />
+              <div><strong>Drop the document to verify</strong> or <button class="link" id="vBrowseBtn" type="button">browse</button></div>
+            </div>
+            <div class="samples" id="vSamples"></div>
+            <div class="or">or</div>
+            <label class="label" for="vHash">Fingerprint (64 hex characters)</label>
+            <div class="row">
+              <input class="mono" id="vHash" placeholder="e.g. 175b50df…" />
+              <button class="btn" id="vHashBtn">Look up</button>
+            </div>
+          </div>
+        </div>
+        <div class="col right">
+          <div class="card" id="verifyResult">
+            <div class="card-head"><h2>Result</h2></div>
+            <p class="muted">Nothing checked yet.</p>
+          </div>
+          <div class="card" id="tamperCard" hidden>
+            <div class="card-head"><h2>Tamper test</h2><span class="badge">demo</span></div>
+            <p class="muted">Change the total as a fraudster would, and watch verification fail.</p>
+            <div class="row">
+              <label class="inline">Total <input id="tamperTotal" class="mono" /></label>
+              <button class="btn danger" id="tamperBtn">Verify altered record</button>
+              <button class="btn ghost" id="tamperReset">Restore original</button>
+            </div>
+            <div id="tamperOut"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRY -->
+    <section id="view-registry" class="view">
+      <div class="card">
+        <div class="card-head">
+          <h2>Registry</h2>
+          <span class="muted" id="registryCount"></span>
+        </div>
+        <p class="muted">Documents attested from this demo, with their live status read back from the contract.</p>
+        <table class="items registry" id="registryTable">
+          <thead><tr><th>Invoice</th><th>Supplier</th><th class="num">Total</th><th>Fingerprint</th><th>Status</th><th>Last tx</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Demo accounts</h2><span class="badge">testnet, throwaway keys</span></div>
+        <table class="items" id="accountsTable"><thead><tr><th>Role</th><th>Account</th><th class="num">XLM</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

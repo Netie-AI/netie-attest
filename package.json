@@ -1,0 +1,22 @@
+{
+  "name": "netie-attest",
+  "version": "0.1.0",
+  "description": "Verifiable invoice records on Stellar: extract, fingerprint, attest, approve, settle, verify.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node scripts/e2e.mjs",
+    "contract:build": "cd contracts/attest && cargo build --target wasm32v1-none --release && cp target/wasm32v1-none/release/netie_attest.wasm ../wasm/",
+    "contract:test": "cd contracts/attest && cargo test"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5"
+  }
+}
