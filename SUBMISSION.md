@@ -47,8 +47,8 @@ Finished: extraction and checks for the sample layouts, canonical fingerprinting
 Not finished: extraction is rule-based rather than AI in this demo (kept deterministic so it runs with no keys); the three demo roles are signed server-side with testnet keys rather than a browser wallet; settlement is entered in XLM rather than a stablecoin; no hosted live link yet.
 
 ## Links
-- GitHub: (add after pushing, see NEXT_STEPS)
-- Demo video: (add after Content Studio produces it; optional)
+- GitHub: https://github.com/Netie-AI/netie-attest
+- Demo video (75 s): https://github.com/Netie-AI/netie-attest/releases/download/v1.0.0/netie_attest_demo.mp4
 - Contract: https://stellar.expert/explorer/testnet/contract/CBW5JWDF5NHKABLY7YY4F6HMV4KU6COEYJDJ7IBSW3R7Z7ZSZKBRC6LF
 
 ## On-chain proof (testnet)
